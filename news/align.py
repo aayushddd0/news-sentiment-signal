@@ -17,3 +17,19 @@ def assign_trading_day(published: pd.Series, trading_days: pd.DatetimeIndex) -> 
     result = pd.Series(pd.NaT, index=published.index, dtype="datetime64[ns]")
     result[valid] = trading_days[positions[valid]].to_numpy()
     return result
+
+
+def daily_sentiment(news: pd.DataFrame, trading_days: pd.DatetimeIndex) -> pd.DataFrame:
+    """Average sentiment per ticker per trading day, plus how many headlines it's based on."""
+    news = news.copy()
+    news["day"] = assign_trading_day(news["published"], trading_days)
+    news = news.dropna(subset=["day"])
+    return (
+        news.groupby(["ticker", "day"])
+        .agg(
+            finbert=("finbert", "mean"),
+            vader=("vader", "mean"),
+            n_headlines=("headline", "size"),
+        )
+        .reset_index()
+    )

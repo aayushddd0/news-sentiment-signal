@@ -18,3 +18,24 @@ def test_news_after_close_rolls_to_next_trading_day():
 def test_weekend_news_rolls_to_monday():
     published = pd.Series(["2026-12-19 15:00:00+00:00"])  # Saturday
     assert assign_trading_day(published, DAYS)[0] == pd.Timestamp("2026-12-21")
+
+
+def test_daily_sentiment_averages_same_day_headlines():
+    from news.align import daily_sentiment
+
+    news = pd.DataFrame({
+        "ticker": ["AAPL", "AAPL", "AAPL"],
+        "published": [
+            "2026-12-18 14:00:00+00:00",  # Friday morning
+            "2026-12-18 18:00:00+00:00",  # Friday afternoon
+            "2026-12-18 23:00:00+00:00",  # Friday evening -> Monday
+        ],
+        "headline": ["a", "b", "c"],
+        "finbert": [0.8, 0.2, -0.6],
+        "vader": [0.4, 0.0, -0.2],
+    })
+    daily = daily_sentiment(news, DAYS)
+    friday = daily[daily["day"] == pd.Timestamp("2026-12-18")].iloc[0]
+    assert friday["finbert"] == 0.5
+    assert friday["n_headlines"] == 2
+    assert len(daily) == 2  # Friday and Monday

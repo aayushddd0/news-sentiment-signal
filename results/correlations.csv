@@ -1,0 +1,9 @@
+days_used,model,return,correlation,p_value,days
+all,finbert,ret_same,0.1485,0.0,1015
+all,finbert,ret_next,0.0093,0.7666,1015
+all,vader,ret_same,0.0116,0.7114,1015
+all,vader,ret_next,0.0591,0.0599,1015
+5+ headlines,finbert,ret_same,0.1953,0.0,831
+5+ headlines,finbert,ret_next,0.0154,0.6576,831
+5+ headlines,vader,ret_same,0.0453,0.1922,831
+5+ headlines,vader,ret_next,0.0326,0.3485,831
